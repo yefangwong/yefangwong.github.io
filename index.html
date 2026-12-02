@@ -88,6 +88,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="hero-badges">
         <span class="badge">Generative AI</span>
         <span class="badge">Text-to-SQL</span>
+        <span class="badge">Rust</span>
         <span class="badge">IRNN R&D</span>
         <span class="badge">Deep Learning</span>
       </div>
@@ -95,7 +96,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <section class="projects">
       <h2 style="margin-top: 50px;">🚀 Featured Technical R&D</h2>
-      
+
+      <div class="project-card">
+        <h3>⚙️ NLP2SQLDK (Edge &amp; Mobile Natural Language Compiler)</h3>
+        <p>Inspired by <em>"NLCP: Towards a Compiler for Natural Language"</em> (Radu Iacob, Traian Rebedea, and Stefan Trausan-Matu, University Politehnica of Bucharest, <em>2017 21st International Conference on Control Systems and Computer Science</em>), this project explores a lightweight, <strong>zero-dependency</strong> neuro-symbolic Text-to-SQL compiler targeting <strong>mobile, edge, and offline environments</strong> (Share &times; Target &times; Profile architecture). Currently migrating the C core (<code>schema_graph</code>, <code>symbol_table</code>) to a Rust <code>staticlib</code> engine (<code>graph.rs</code>) via the Strangler Fig pattern.</p>
+        <span class="view-link" style="color: #5f6368;">Active R&D &bull; Mobile &amp; Edge Compiler Prototype</span>
+      </div>
+
       <a href="https://github.com/yefangwong/llm-sql-guard" class="project-card">
         <h3>🛡️ LLM-SQL-Guard</h3>
         <p>A defense framework designed to eliminate LLM hallucinations and secure Text-to-SQL integration for enterprise data layers. Focuses on semantic validation and injection defense.</p>
