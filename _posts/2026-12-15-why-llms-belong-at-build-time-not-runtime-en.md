@@ -55,7 +55,7 @@ To adopt ATSG's strongest mechanism (offline `reflect–debug–retest`) while e
     <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.92em;">
       <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px;"><strong>1. Live DB Schema Metadata</strong> → LLM proposes MDL draft</div>
       <div style="text-align: center; color: #64748b; font-weight: 700;">↓</div>
-      <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 10px 12px;"><strong>2. Reflect–Debug–Retest Dry-Run Loop</strong><br><span style="color: #475569; font-size: 0.9em;">SQL error or schema mismatch ↺ patch MDL until 100% pass</span></div>
+      <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 10px 12px;"><strong>2. Intranet Build-Time Brain Dry-Run Loop</strong><br><span style="color: #475569; font-size: 0.9em;">Deterministic schema repair first + local SLM assist (physical errors never leave intranet); ambiguities escalate to human SA</span></div>
       <div style="text-align: center; color: #64748b; font-weight: 700;">↓ Human SA Sign-Off</div>
       <div style="background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 10px 12px;"><strong>3. Frozen MDL Contract (Single SSOT)</strong><br><span style="color: #92400e; font-size: 0.9em;">→ Deterministically render Human-Readable Business Spec</span></div>
     </div>
@@ -122,8 +122,9 @@ def build_and_verify_mdl(schema_metadata, sample_questions, max_retries=3):
         if not failures:
             return freeze_and_render_docs(mdl_draft)  # Freeze SSOT & deterministically render docs
 
-        # Reflect & Debug: patch declarative MDL only
-        mdl_draft = llm_patch_mdl(mdl_draft, failures)
+        # Reflect & Debug (strictly inside air-gapped intranet brain; physical DB errors never leak to cloud LLMs):
+        # Structural errors fixed deterministically; semantic ambiguities flagged for human SA sign-off
+        mdl_draft = intranet_small_brain.patch_mdl(mdl_draft, failures)
 
     raise RuntimeError("MDL Dry-Run failed to converge; human SA review required.")
 ```
