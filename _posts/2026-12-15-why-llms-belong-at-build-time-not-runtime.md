@@ -136,7 +136,7 @@ def build_and_verify_mdl(schema_metadata, sample_questions, max_retries=3):
 
 1. **高頻變動的 Ad-Hoc 探索分析**：若業務需求屬於「完全未定義過的新資料表臨時探勘」，仍需由資料分析師在沙盒環境探索後，再將穩定指標收斂回 MDL。
 2. **建置期測試集覆蓋率盲區**：`reflect–debug–retest` 迴圈的收斂品質高度仰賴 `sample_questions` 的代表性；若範例問句未涵蓋邊界代碼表（如無效狀態碼或歷史 `NULL` 值），仍需搭配 SA 人工審查（如 `/review-spec`）補齊。
-3. **極端巢狀方言相容性**：老舊企業資料庫（如舊版 Oracle）對自動展開的多層 Subquery 可能有執行計畫退化風險，編譯器端需視目標庫補齊 SQL Flatten Pass。
+3. **極端巢狀方言相容性**：老舊企業資料庫（如舊版 Oracle）面對自動展開的多層巢狀 Subquery，其最佳化器可能無法化簡而放棄索引、退化為全表掃描（即「執行計畫退化」，導致查詢從毫秒暴增至數十秒）；編譯器端需視目標庫補齊 **SQL Flatten Pass**（輸出前自動將多層巢狀子查詢拆平合併為單層標準 SQL 的最佳化階段）。
 
 ---
 

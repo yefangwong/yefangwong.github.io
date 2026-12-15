@@ -134,7 +134,7 @@ def build_and_verify_mdl(schema_metadata, sample_questions, max_retries=3):
 
 1. **Unmodeled Ad-Hoc Exploration**: One-off exploratory queries over brand-new tables still require sandbox analysis before stabilizing metrics into the MDL contract.
 2. **Golden-Set Blind Spots**: The `reflect–debug–retest` loop is only as strong as `sample_questions`; unrepresented edge cases (e.g., legacy `NULL` states or obscure code tables) still require structured human specification reviews.
-3. **Legacy SQL Dialect Quirks**: Older enterprise RDBMS engines (such as legacy Oracle) can suffer query-plan regressions on deeply nested subqueries, requiring an explicit SQL Flatten Pass in the compiler.
+3. **Legacy SQL Dialect Quirks**: Older enterprise RDBMS engines (such as legacy Oracle) can suffer **execution plan regression** on deeply nested subqueries—where the optimizer fails to simplify nested layers and falls back from index scans to full table scans; this requires adding an explicit **SQL Flatten Pass** (a compiler optimization step that collapses nested subqueries into clean, single-layer SQL before execution).
 
 ---
 
