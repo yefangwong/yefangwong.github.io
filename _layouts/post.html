@@ -209,11 +209,19 @@ layout: none
     }
     .article-content code {
       font-family: 'Roboto Mono', monospace;
-      background-color: var(--code-bg);
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
       padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.9em;
-      color: #b71c1c;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: #1e3a8a;
+    }
+    .article-content pre code,
+    .highlighter-rouge code {
+      background-color: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      color: inherit !important;
     }
     /* Reading Progress Bar & Copy Code Snippet Button UI */
     #reading-progress-bar {

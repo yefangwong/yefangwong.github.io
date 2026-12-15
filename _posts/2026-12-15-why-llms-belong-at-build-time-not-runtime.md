@@ -12,8 +12,8 @@ lang: zh
 
 > **摘要 (Executive Summary)**：  
 > 在金融與企業核心系統中，直接讓大語言模型（LLM）於線上執行期（Runtime）裸寫 SQL 或執行交易決策，會引入不可稽核的幻覺、高延遲與越權風險。近期發表的論文 **ATSG**（*LLMs as Automated Trading Strategy Generators*, [arXiv:2612.17405](https://arxiv.org/abs/2612.17405)）提出了一條與我們高度共鳴的路線：**「設計期用 LLM，執行期零 LLM」**，透過 `reflect–debug–retest` 迴圈在離線階段生成可執行策略。  
-> 然而，批判性拆解該論文實證數據後可發現兩項關鍵盲點：① 「樣本外 12/19 資產勝出」存在 **Best-of-5 多重檢定選擇偏差**；② 讓 LLM 同時產出「自然語言規格」與「機器程式碼」的一致性評分僅達 **$3.53 / 5$**，證實雙軌生成必然引發 **Spec–Code Drift（規格與程式漂移）**。  
-> 本文結合金融現場「SA 以 AI 產出規格給 PG 實作」的真實痛點，提出更嚴謹的 **SSOT 單向派生架構**：以 **MDL（Modeling Definition Language）** 為唯一事實來源，僅在建置期（Build-Time）借鏡 `reflect–debug–retest` 進行真實 Schema Dry-Run 驗證；人類文件由程式從 MDL 單向渲染，線上執行期則完全交由確定性編譯器（`nlp2sqldk`）與 AST 安全防爆門（`llm-sql-guard`）把關。
+> 然而，批判性拆解該論文實證數據後可發現兩項關鍵盲點：① 「樣本外 12/19 資產勝出」存在 **Best-of-5 多重檢定選擇偏差**；② 讓 LLM 同時產出「自然語言規格」與「機器程式碼」的一致性評分僅達 **3.53 / 5**，證實雙軌生成必然引發 **Spec–Code Drift（規格與程式漂移）**。  
+> 本文結合金融現場「SA 以 AI 產出規格給 PG 實作」的真實痛點，提出更嚴謹的 **SSOT 單向派生架構**：以 **MDL（Modeling Definition Language）** 為唯一事實來源，僅在建置期（Build-Time）借鏡 `reflect–debug–retest` 進行真實 Schema Dry-Run 驗證；人類文件直接由程式從 MDL **單向自動渲染**（類似 Swagger 從 API 定義自動產出文件，杜絕手動雙份維護），線上執行期則完全交由確定性編譯器（`nlp2sqldk`）與 AST 安全防爆門（`llm-sql-guard`）把關。
 
 ---
 
@@ -21,7 +21,7 @@ lang: zh
 
 在企業導入 Generative AI 的第一線，我們反覆目睹兩類看似無關、本質同源的工程失控：
 
-1. **線上執行期（Runtime）的機率失控**：讓 LLM 在使用者發問時直接生成 SQL 並打向核心資料庫。面對企業內網老舊代碼表、複雜多表 `JOIN` 與權限隔離，機率採樣本質上無法保證 $100\%$ 可重現與零越權。
+1. **線上執行期（Runtime）的機率失控**：讓 LLM 在使用者發問時直接生成 SQL 並打向核心資料庫。面對企業內網老舊代碼表、複雜多表 `JOIN` 與權限隔離，機率採樣本質上無法保證 100% 可重現與零越權。
 2. **需求與實作之間的 Spec–Code Drift（規格漂移）**：在真實金融專案協作中，當系統分析師（SA）使用 AI 撰寫規格書給程式設計師（PG）實作時，往往會因組織誘因落入兩個極端：
    * **過度控制（寫太細）**：AI 越界干涉實作細節（How），產出與既有系統框架衝突的偽代碼，導致 PG 綁手綁腳。
    * **規格留白（寫太粗）**：AI 僅吐出工整的大綱口號，漏掉 DB 欄位對照、狀態機邊界與例外處理，將龐大的確認與返工成本全數轉嫁給下游 PG。
@@ -40,8 +40,8 @@ $$\mathcal{S}_{\text{runtime}} : x_t \xrightarrow{\text{Code}_{\text{exec}} \tex
 
 這個設計極具啟發性：**LLM 只存在於離線建置期，上線執行時完全移除 LLM**，讓執行結果具備可重現性與低延遲。然而，若以嚴謹工程標準審視其論文數據，必須正視兩項限制：
 
-1. **Best-of-5 多重檢定偏差（Selection Bias）**：ATSG 對 19 個資產各生成 $K = 5$ 個候選策略，並以「至少 1 個凍結候選在樣本外擊敗 Momentum / SMA 基準線」計算勝率（12/19）。在真實生產環境中，事後挑出最佳候選並不等於事前預測能力。
-2. **雙軌並寫的語意漂移（$3.53 / 5$ 的警訊）**：當 LLM 同時負責輸出 $\text{Spec}_{\text{NL}}$ 與 $\text{Code}_{\text{exec}}$ 時，兩者之間並無數學上的同構保證（Isomorphism）。獨立評判僅給出 $3.53 / 5$ 的一致性分數——意味著在嚴格的金融稽核下，**「同時產出」本身就是漂移的溫床**。
+1. **Best-of-5 多重檢定偏差（Selection Bias）**：ATSG 對 19 個資產各生成 `K = 5` 個候選策略，並以「至少 1 個凍結候選在樣本外擊敗 Momentum / SMA 基準線」計算勝率（12/19）。在真實生產環境中，事後挑出最佳候選並不等於事前預測能力。
+2. **雙軌並寫的語意漂移（3.53 / 5 的警訊）**：當 LLM 同時負責輸出 Spec<sub>NL</sub> 與 Code<sub>exec</sub> 時，兩者之間並無數學上的同構保證（Isomorphism）。獨立評判僅給出 **3.53 / 5** 的一致性分數——意味著在嚴格的金融稽核下，**「同時產出」本身就是漂移的溫床**。
 
 ---
 
@@ -49,28 +49,34 @@ $$\mathcal{S}_{\text{runtime}} : x_t \xrightarrow{\text{Code}_{\text{exec}} \tex
 
 為了吸收 ATSG 的精華（Build-Time `reflect–debug–retest`）並根除其漂移缺陷，我們在 `ADR-0008` 與 `ADR-0009` 中確立了 **「單一契約、單向派生、執行期零幻覺」** 的雙階段架構：
 
-```mermaid
-flowchart LR
-    subgraph BuildTime["離線建置期 (Build-Time: 允許 LLM 探索)"]
-        DB_Meta["真實資料庫 Schema"] --> Explore["LLM 探勘生成 MDL 草案"]
-        Explore --> DryRun["Reflect-Debug-Retest Dry-Run 驗證"]
-        DryRun -->|"SQL 報錯或欄位不符"| Explore
-        DryRun -->|"100% 測試通過並簽核"| MDL["凍結 MDL 語意契約 (唯一 SSOT)"]
-        MDL -->|"確定性單向渲染"| Doc["人類可讀業務規格文件"]
-    end
-
-    subgraph Runtime["線上執行期 (Runtime: 確定性編譯與防爆)"]
-        MDL --> Compiler["確定性編譯器 (nlp2sqldk)"]
-        Compiler --> Guard["llm-sql-guard AST 防爆門"]
-        Guard -->|"僅放行唯讀白名單 SQL"| ExecDB["核心 RDBMS / 本地 SQLite"]
-    end
-```
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 24px 0;">
+  <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 18px 20px;">
+    <div style="font-size: 0.85em; font-weight: 700; color: #1e40af; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 12px;">Phase 1｜離線建置期 (Build-Time · 允許 LLM 探索)</div>
+    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.92em;">
+      <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px;"><strong>1. 真實資料庫 Schema</strong> → LLM 探勘生成 MDL 草案</div>
+      <div style="text-align: center; color: #64748b; font-weight: 700;">↓</div>
+      <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 10px 12px;"><strong>2. Reflect–Debug–Retest Dry-Run 迴圈</strong><br><span style="color: #475569; font-size: 0.9em;">SQL 報錯或欄位不符 ↺ 自動修正 MDL 直到 100% 通過</span></div>
+      <div style="text-align: center; color: #64748b; font-weight: 700;">↓ 人類 SA 簽核凍結</div>
+      <div style="background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 10px 12px;"><strong>3. 凍結 MDL 語意契約（唯一 SSOT）</strong><br><span style="color: #92400e; font-size: 0.9em;">→ 確定性單向自動渲染「人類可讀業務規格文件」</span></div>
+    </div>
+  </div>
+  <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 18px 20px;">
+    <div style="font-size: 0.85em; font-weight: 700; color: #166534; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 12px;">Phase 2｜線上執行期 (Runtime · 零 LLM 確定性執行)</div>
+    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.92em;">
+      <div style="background: #fff; border: 1px solid #86efac; border-radius: 8px; padding: 10px 12px;"><strong>1. 讀取凍結 MDL 契約</strong> + 結構化查詢意圖</div>
+      <div style="text-align: center; color: #15803d; font-weight: 700;">↓</div>
+      <div style="background: #fff; border: 1px solid #86efac; border-radius: 8px; padding: 10px 12px;"><strong>2. 確定性編譯器 (nlp2sqldk)</strong><br><span style="color: #475569; font-size: 0.9em;">毫秒級展開參數化 SQL，零機率幻覺</span></div>
+      <div style="text-align: center; color: #15803d; font-weight: 700;">↓</div>
+      <div style="background: #dcfce7; border: 1.5px solid #22c55e; border-radius: 8px; padding: 10px 12px;"><strong>3. llm-sql-guard AST 防爆門 → 核心 RDBMS / SQLite</strong><br><span style="color: #166534; font-size: 0.9em;">僅放行唯讀白名單 SQL，100% 可稽核</span></div>
+    </div>
+  </div>
+</div>
 
 核心差異在於形式化約束：
 
 $$\text{Doc}_{\text{human}} = \mathcal{R}_{\text{det}}(\text{MDL}), \quad \text{SQL}_{\text{exec}} = \mathcal{C}_{\text{det}}(\text{MDL}, q_{\text{structured}})$$
 
-由於 $\mathcal{R}_{\text{det}}$（文件渲染器）與 $\mathcal{C}_{\text{det}}$（SQL 編譯器）皆為**確定性純函數**，只要 MDL 凍結，人類看到的業務規格與機器執行的 SQL 在結構上達到 **$100\%$ 同源對齊**，徹底消滅 Spec–Code Drift。
+由於 R<sub>det</sub>（文件渲染器）與 C<sub>det</sub>（SQL 編譯器）皆為**確定性純函數**，只要 MDL 凍結，人類看到的業務規格與機器執行的 SQL 在結構上達到 **100% 同源對齊**，徹底消滅 Spec–Code Drift。
 
 ---
 
@@ -79,7 +85,7 @@ $$\text{Doc}_{\text{human}} = \mathcal{R}_{\text{det}}(\text{MDL}), \quad \text{
 | 比較維度 | 傳統 Runtime LLM 裸寫 SQL | ATSG 雙軌產出 (`arXiv:2612.17405`) | 本架構：Build-Time MDL ＋ 確定性編譯 |
 | :--- | :--- | :--- | :--- |
 | **LLM 介入時機** | 每次線上查詢（Runtime） | 僅設計期（Design-Time） | 僅建置期探勘與驗證（Build-Time） |
-| **規格與程式一致性** | 無正式規格（高度漂移） | LLM 同時產出（實測 $3.53 / 5$） | **MDL 為唯一 SSOT，確定性單向派生** |
+| **規格與程式一致性** | 無正式規格（高度漂移） | LLM 同時產出（實測 **3.53 / 5**） | **MDL 為唯一 SSOT，確定性單向派生** |
 | **驗證與容錯機制** | 線上撞錯才報警 | 離線 `reflect–debug–retest` 迴圈 | 建置期真實 Schema Dry-Run 迴圈 ＋ 簽核凍結 |
 | **執行期延遲與資安** | 秒級延遲、高越權與注入風險 | 毫秒級確定性執行 | **毫秒級確定性編譯 ＋ `llm-sql-guard` AST 白名單** |
 | **離線／地端部署能力** | 高度依賴雲端大模型 | 執行期可離線 | **100% 離線就緒（企業內網 / Edge SQLite）** |
