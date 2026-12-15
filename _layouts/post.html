@@ -207,20 +207,25 @@ layout: none
     .article-content tr:nth-child(even) {
       background-color: #fafbfc;
     }
-    .article-content code {
+    .article-content code,
+    .article-content code.highlighter-rouge {
       font-family: 'Roboto Mono', monospace;
-      background-color: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 5px;
+      background-color: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+      padding: 2px 6px !important;
+      margin: 0 1px !important;
+      border-radius: 5px !important;
       font-size: 0.88em;
-      color: #1e3a8a;
+      color: #1e3a8a !important;
+      display: inline !important;
+      font-style: normal;
     }
     .article-content pre code,
-    .highlighter-rouge code {
+    div.highlighter-rouge code {
       background-color: transparent !important;
       border: none !important;
       padding: 0 !important;
+      margin: 0 !important;
       color: inherit !important;
     }
     /* Reading Progress Bar & Copy Code Snippet Button UI */
@@ -235,7 +240,7 @@ layout: none
       transition: width 0.1s ease-out;
     }
     /* Code Header Bar & Copy Code Snippet Button UI */
-    .highlighter-rouge, div.highlight {
+    div.highlighter-rouge, div.highlight {
       position: relative !important;
       background-color: #1e1e24 !important;
       border: 1px solid #383a42 !important;
