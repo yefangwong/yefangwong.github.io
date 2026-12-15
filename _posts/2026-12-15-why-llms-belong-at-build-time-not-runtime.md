@@ -55,7 +55,7 @@ $$\mathcal{S}_{\text{runtime}} : x_t \xrightarrow{\text{Code}_{\text{exec}} \tex
     <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.92em;">
       <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px;"><strong>1. 真實資料庫 Schema</strong> → LLM 探勘生成 MDL 草案</div>
       <div style="text-align: center; color: #64748b; font-weight: 700;">↓</div>
-      <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 10px 12px;"><strong>2. 內網小腦 Reflect–Debug–Retest 迴圈</strong><br><span style="color: #475569; font-size: 0.9em;">確定性 Schema 修正優先 ＋ 地端小模型輔助（實體報錯絕不出內網），歧義交人類 SA 拍板</span></div>
+      <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 10px 12px;"><strong>2. Reflect–Debug–Retest Dry-Run 迴圈</strong><br><span style="color: #475569; font-size: 0.9em;">SQL 報錯或欄位不符 ↺ 自動修正 MDL 直到 100% 通過</span></div>
       <div style="text-align: center; color: #64748b; font-weight: 700;">↓ 人類 SA 簽核凍結</div>
       <div style="background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 10px 12px;"><strong>3. 凍結 MDL 語意契約（唯一 SSOT）</strong><br><span style="color: #92400e; font-size: 0.9em;">→ 確定性單向自動渲染「人類可讀業務規格文件」</span></div>
     </div>
@@ -122,9 +122,8 @@ def build_and_verify_mdl(schema_metadata, sample_questions, max_retries=3):
         if not failures:
             return freeze_and_render_docs(mdl_draft)  # 100% 通過後才凍結並單向渲染文件
 
-        # Reflect & Debug（嚴限企業內網小腦，實體 DB 報錯絕不外流雲端大腦）：
-        # 結構錯誤由確定性 Schema 探勘修正；語意歧義由地端小模型標註 # TODO，逾上限交人類 SA 拍板
-        mdl_draft = intranet_small_brain.patch_mdl(mdl_draft, failures)
+        # Reflect & Debug: 僅修正 MDL 定義，不修改編譯器核心
+        mdl_draft = llm_patch_mdl(mdl_draft, failures)
 
     raise RuntimeError("MDL Dry-Run failed to converge; human SA review required.")
 ```
