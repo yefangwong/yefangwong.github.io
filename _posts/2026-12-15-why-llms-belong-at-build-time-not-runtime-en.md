@@ -76,7 +76,13 @@ Formally:
 
 $$\text{Doc}_{\text{human}} = \mathcal{R}_{\text{det}}(\text{MDL}), \quad \text{SQL}_{\text{exec}} = \mathcal{C}_{\text{det}}(\text{MDL}, q_{\text{structured}})$$
 
-Because both R<sub>det</sub> and C<sub>det</sub> are **deterministic pure functions** over the same frozen MDL, human-reviewed documentation and machine-executed SQL stay 100% synchronized by construction.
+Where each symbol represents:
+* **MDL**: The frozen semantic contract verified offline via Dry-Run (the single source of truth for tables, columns, joins, and business terms).
+* **q<sub>structured</sub> (Structured Query Intent)**: A constrained JSON representation of the user's question (e.g., `{ "metric": "total_premium", "period": "last_month" }`), containing **zero raw SQL**.
+* **R<sub>det</sub> (Deterministic Doc Renderer)**: A pure function that renders human-readable specifications (Doc<sub>human</sub>) directly from the MDL—much like Swagger generating API docs from OpenAPI specs.
+* **C<sub>det</sub> (Deterministic SQL Compiler)**: A pure function that compiles the frozen MDL and q<sub>structured</sub> into parameterized executable SQL (SQL<sub>exec</sub>).
+
+Because both R<sub>det</sub> and C<sub>det</sub> are **deterministic pure functions** over the exact same frozen MDL, human-reviewed documentation and machine-executed SQL stay 100% synchronized by construction.
 
 ---
 

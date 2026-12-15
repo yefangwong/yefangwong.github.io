@@ -76,7 +76,13 @@ $$\mathcal{S}_{\text{runtime}} : x_t \xrightarrow{\text{Code}_{\text{exec}} \tex
 
 $$\text{Doc}_{\text{human}} = \mathcal{R}_{\text{det}}(\text{MDL}), \quad \text{SQL}_{\text{exec}} = \mathcal{C}_{\text{det}}(\text{MDL}, q_{\text{structured}})$$
 
-由於 R<sub>det</sub>（文件渲染器）與 C<sub>det</sub>（SQL 編譯器）皆為**確定性純函數**，只要 MDL 凍結，人類看到的業務規格與機器執行的 SQL 在結構上達到 **100% 同源對齊**，徹底消滅 Spec–Code Drift。
+其中各符號的白話定義如下：
+* **MDL**：經離線 Dry-Run 驗證通過並凍結的語意契約（唯一真實來源，記錄合法資料表、欄位、關聯與業務定義）。
+* **q<sub>structured</sub>（結構化查詢意圖）**：使用者發問後，經受控解析抽出的「純 JSON 查詢條件」（例如 `{ "metric": "總保費", "period": "上個月" }`），**不含任何手寫 SQL 語法**。
+* **R<sub>det</sub>（確定性文件渲染器）**：讀取 MDL 後自動產出給人類看的規格文件（Doc<sub>human</sub>），類似 Swagger 自動生成 API 文件。
+* **C<sub>det</sub>（確定性 SQL 編譯器）**：吃進同一份 MDL 與 q<sub>structured</sub>，以確定性規則組裝出最終執行的參數化 SQL（SQL<sub>exec</sub>）。
+
+因為 R<sub>det</sub> 與 C<sub>det</sub> 皆為**確定性純函數**且共享同一份凍結 MDL，只要 MDL 不變，人類看到的業務規格與機器執行的 SQL 在結構上就達到 **100% 同源對齊**，徹底消滅 Spec–Code Drift。
 
 ---
 
