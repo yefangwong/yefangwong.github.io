@@ -595,7 +595,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var mermaidBlocks = document.querySelectorAll(".article-content code.language-mermaid, .article-content .language-mermaid code");
     if (mermaidBlocks.length > 0) {
       mermaidBlocks.forEach(function (codeEl) {
-        var wrapper = codeEl.closest(".language-mermaid, .highlighter-rouge, div.highlight") || codeEl.parentElement;
+        var wrapper = codeEl.closest("div.language-mermaid, .highlighter-rouge, div.highlight") || codeEl.closest("pre") || codeEl.parentElement;
         var container = document.createElement("div");
         container.className = "mermaid-container";
         var mermaidDiv = document.createElement("div");
