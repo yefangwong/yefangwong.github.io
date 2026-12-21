@@ -238,3 +238,7 @@ $$\mathbf{q}_i^{(t+1)} = \frac{\alpha_i \hat{\mathbf{q}}_i + \sum_{j \in N(i)} \
 3. Hill, F., Reichart, R., & Korhonen, A. (2015). *SimLex-999: Evaluating Semantic Models with (Genuine) Similarity Estimation*. Computational Linguistics, 41(4), 665-696.
 4. Willard, B. T., & Louf, R. (2023). *Efficient Guided Generation for Large Language Models*. [arXiv:2307.09702](https://arxiv.org/abs/2307.09702)
 5. Mrkšić, N., Séaghdha, D. Ó., Thomson, B., Gašić, M., Rojas-Barahona, L., Su, P. H., Vandyke, D., Wen, T. H., & Young, S. (2016). *Counter-fitting Word Vectors to Linguistic Constraints*. In Proceedings of NAACL 2016.
+
+---
+
+> *✍️ **協作聲明 (Colophon)**：本文之核心研究命題、實驗設計、統計分析解讀與全文最終審校皆由作者本人負責；文稿潤飾、公式排版與中英雙語翻譯由 AI 輔助協作完成。*

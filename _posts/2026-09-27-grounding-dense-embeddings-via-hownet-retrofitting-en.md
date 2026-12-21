@@ -210,3 +210,7 @@ Amidst the emerging paradigm of Recursive Self-Improvement (RSI), I firmly belie
 4. **Mrkšić, N., Séaghdha, D. Ó., Thomson, B., Gašić, M., Rojas-Barahona, L., Su, P. H., Vandyke, D., Wen, T. H., & Young, S.** (2016). *Counter-fitting Word Vectors to Linguistic Constraints*. In Proceedings of NAACL-HLT 2016, pp. 142–148.
 5. **Willard, B. T., & Louf, R.** (2023). *Efficient Guided Generation for Large Language Models*. [arXiv:2307.09702](https://arxiv.org/abs/2307.09702).
 6. **Fraser, C.** (2015). *Effective Writing for Science and Technology (科技論文英語寫作)*. New Edition. Chuan Hwa Book Co., Ltd. ISBN: 9789572197271.
+
+---
+
+> *✍️ **Author's Note (Colophon)**: The research thesis, experimental design, analytical interpretation, and final editorial review are entirely the author's own; structural editing, math formatting, and bilingual translation were assisted by AI.*

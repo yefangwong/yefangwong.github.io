@@ -183,3 +183,7 @@ public final class DeviceControlBL {
 * Chun Lu (魯峻), *Enhancement of Spinning Machines Based on Principles of Industry 4.0: A Case Report* (《基於工業4.0之精紡機再造：實際案例報告》), Advisor: Prof. Yi-Tung Kao (高一統), Master's Thesis, Department of Computer Science and Engineering, Tatung University, July 2020. National Central Library Permanent URL: [https://hdl.handle.net/11296/qmc693](https://hdl.handle.net/11296/qmc693)
 * Tango Controls Official Documentation & Training Materials (ESRF / SOLEIL / ALBA / ELETTRA Collaboration): [https://www.tango-controls.org](https://www.tango-controls.org)
 * ISA-95 (IEC 62264) Enterprise-Control System Integration Standard.
+
+---
+
+> *✍️ **Author's Note (Colophon)**: The field experience, architectural trade-offs, and final editorial review are entirely the author's own; structural drafting, Mermaid diagrams, and bilingual translation were assisted by AI.*

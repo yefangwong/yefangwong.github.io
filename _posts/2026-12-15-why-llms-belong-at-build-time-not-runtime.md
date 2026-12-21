@@ -151,3 +151,7 @@ def build_and_verify_mdl(schema_metadata, sample_questions, max_retries=3):
 ### 參考文獻
 * Niv Vaknin, Daniel Yellin (2026). *LLMs as Automated Trading Strategy Generators*. [arXiv:2612.17405](https://arxiv.org/abs/2612.17405).
 * Cornelius CSP Architecture Decision Records: `ADR-0008` (Build-Time MDL & SQL Guard) & `ADR-0009` (Edge Dual-Track Deterministic Compiler).
+
+---
+
+> *✍️ **協作聲明 (Colophon)**：本文之核心研究命題、金融現場架構論點與全文最終審校皆由作者本人負責；文稿結構潤飾、公式排版與中英雙語翻譯由 AI 輔助協作完成。*
