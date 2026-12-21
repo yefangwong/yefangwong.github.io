@@ -482,8 +482,9 @@ layout: none
       padding: 6px 0;
     }
     .mermaid-container {
+      position: relative;
       margin: 28px 0;
-      padding: 24px 20px;
+      padding: 44px 20px 24px;
       background: #ffffff !important;
       color: #202124 !important;
       border: 1px solid #dadce0;
@@ -492,6 +493,30 @@ layout: none
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       text-align: center;
+    }
+    .mermaid-open-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      font-size: 0.78em;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 500;
+      color: #5f6368;
+      background: #f8f9fa;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      z-index: 2;
+    }
+    .mermaid-open-btn:hover {
+      background: #e8f0fe;
+      color: #1a73e8;
+      border-color: #4285f4;
     }
     .mermaid-container .mermaid {
       background: transparent !important;
@@ -606,13 +631,48 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // 0. Render Mermaid code blocks into SVG diagrams before code-header decoration
     var mermaidBlocks = document.querySelectorAll(".article-content code.language-mermaid, .article-content .language-mermaid code");
     if (mermaidBlocks.length > 0) {
+      var openDiagramLabel = isEnglish ? "Open in New Tab" : "新分頁看大圖";
       mermaidBlocks.forEach(function (codeEl) {
         var wrapper = codeEl.closest("div.language-mermaid, .highlighter-rouge, div.highlight") || codeEl.closest("pre") || codeEl.parentElement;
         var container = document.createElement("div");
         container.className = "mermaid-container";
+
+        var openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "mermaid-open-btn";
+        openBtn.setAttribute("aria-label", openDiagramLabel);
+        openBtn.title = openDiagramLabel;
+        openBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>' + openDiagramLabel + '</span>';
+
         var mermaidDiv = document.createElement("div");
         mermaidDiv.className = "mermaid";
         mermaidDiv.textContent = codeEl.textContent;
+
+        openBtn.addEventListener("click", function () {
+          var svgEl = mermaidDiv.querySelector("svg");
+          if (!svgEl) return;
+          var cloned = svgEl.cloneNode(true);
+          cloned.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          var svgMarkup = new XMLSerializer().serializeToString(cloned);
+          var pageHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            + '<title>' + document.title.replace(/</g, "&lt;") + ' — Diagram</title>'
+            + '<style>body{margin:0;background:#f8f9fa;font-family:Inter,-apple-system,sans-serif;display:flex;flex-direction:column;min-height:100vh;}'
+            + '.bar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#fff;border-bottom:1px solid #dadce0;z-index:10;}'
+            + '.bar button{padding:5px 12px;margin-left:6px;border:1px solid #dadce0;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;}'
+            + '.bar button:hover{background:#e8f0fe;border-color:#4285f4;color:#1a73e8;}'
+            + '.stage{flex:1;overflow:auto;padding:28px;display:flex;justify-content:center;align-items:flex-start;}'
+            + '.canvas{background:#fff;padding:24px;border-radius:12px;border:1px solid #dadce0;transform-origin:top center;transition:transform .15s ease;}</style></head>'
+            + '<body><div class="bar"><strong>Architecture Diagram</strong><div>'
+            + '<button onclick="z(0.85)">－</button><button onclick="r()">100%</button><button onclick="z(1.18)">＋</button>'
+            + '</div></div><div class="stage"><div id="c" class="canvas">' + svgMarkup + '</div></div>'
+            + '<script>var s=1;function z(f){s=Math.min(3,Math.max(0.4,s*f));document.getElementById("c").style.transform="scale("+s+")";}'
+            + 'function r(){s=1;document.getElementById("c").style.transform="scale(1)";}<\/script></body></html>';
+          var blob = new Blob([pageHtml], { type: "text/html;charset=utf-8" });
+          var blobUrl = URL.createObjectURL(blob);
+          window.open(blobUrl, "_blank");
+        });
+
+        container.appendChild(openBtn);
         container.appendChild(mermaidDiv);
         wrapper.parentNode.replaceChild(container, wrapper);
       });
